@@ -23,7 +23,12 @@ export const createRandom = (seed: number): (() => number) => {
 const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
 /** Readable face color for a hex body color; white for anything that is not hex. */
-export const getContrast = (color: string, dark = '#1B1B1F', light = '#FFFFFF'): string => {
+export const getContrast = (
+  color: string,
+  dark = '#1B1B1F',
+  light = '#FFFFFF',
+  threshold = 170,
+): string => {
   const match = HEX.exec(color.trim());
   if (!match) return light;
   let hex = match[1];
@@ -32,5 +37,5 @@ export const getContrast = (color: string, dark = '#1B1B1F', light = '#FFFFFF'):
   const g = parseInt(hex.slice(2, 4), 16);
   const b = parseInt(hex.slice(4, 6), 16);
   const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-  return yiq >= 170 ? dark : light;
+  return yiq >= threshold ? dark : light;
 };

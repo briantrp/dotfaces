@@ -1,6 +1,6 @@
 import type { SVGProps } from 'react';
 
-export type DotFaceVariant = 'flat' | 'plush';
+export type DotFaceVariant = 'flat' | 'plush' | 'glass' | 'jelly' | 'matrix';
 export type DotFaceState = 'idle' | 'thinking' | 'speaking';
 
 export type AvatarProps = {

@@ -1,16 +1,23 @@
-# dotfaces
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg" />
+    <img src="assets/hero-light.svg" alt="dotfaces: animated avatars for AI agents, made of dots, in five styles" width="100%" />
+  </picture>
+</div>
 
-Faces made of dots for AI agents. dotfaces is a tiny open source React library that turns any name into a unique SVG avatar: a soft shape with two dots for eyes that blinks, thinks and speaks.
+# dotfaces: animated avatar generator for AI agents
+
+**dotfaces** is an open source React library that generates unique, animated SVG avatars for AI agents, chatbots, assistants and LLM-powered apps. Pass any name or ID and get a friendly face made of soft shapes and dots, in five styles (`flat`, `plush`, `glass`, `jelly` and `matrix`). The same name always produces the same avatar, so every agent keeps its identity across sessions and devices.
+
+Use it as a default profile picture, a chat avatar or a live status indicator: faces show whether an agent is idle, thinking or speaking, with pure CSS animation, no JavaScript runtime and full support for `prefers-reduced-motion`. dotfaces is tiny, fully typed in TypeScript and works with server-side rendering in Next.js, Remix and Astro.
 
 [![license](https://badgen.net/github/license/briantrp/dotfaces)](LICENSE)
 [![last commit](https://badgen.net/github/last-commit/briantrp/dotfaces)](https://github.com/briantrp/dotfaces/commits)
 
-![Eight flat dotfaces](assets/flat.svg)
-
 - **Deterministic:** the same name always gives the same shape, color and eyes.
 - **Alive:** three states, `idle`, `thinking` and `speaking`, animated with plain CSS.
-- **Two styles:** crisp `flat` and fuzzy `plush`.
-- **Small:** under 4 kB gzipped, no dependencies besides React, works with server rendering.
+- **Five styles:** crisp `flat`, fuzzy `plush`, translucent `glass`, glossy `jelly` and halftone `matrix`.
+- **Small:** a few kilobytes gzipped, no dependencies besides React, works with server rendering.
 - **Considerate:** respects `prefers-reduced-motion` out of the box.
 
 ## Install
@@ -44,7 +51,7 @@ That is all you need. Pass the agent's name or id and you get its face.
 | Prop       | Type                                  | Default                          |
 |------------|---------------------------------------|----------------------------------|
 | name       | string                                | `Clara Barton`                   |
-| variant    | oneOf: `flat`, `plush`                | `flat`                           |
+| variant    | oneOf: `flat`, `plush`, `glass`, `jelly`, `matrix` | `flat`              |
 | state      | oneOf: `idle`, `thinking`, `speaking` | `idle`                           |
 | colors     | array of CSS colors                   | `DEFAULT_COLORS` (eight tones)   |
 | size       | number or string                      | `40px`                           |
@@ -64,18 +71,32 @@ The `name` prop decides everything about the face: body shape, color, eye style,
 ```
 
 #### Variant
-The `variant` prop changes the style. `flat` is a single-color shape that stays crisp at any size. `plush` adds soft shading, shiny eyes and a fuzzy edge.
+The `variant` prop changes the style. All five styles share the same shapes, so a name keeps its face when you switch.
+
+| Style    | Look                                                         | Good for                          |
+|----------|--------------------------------------------------------------|-----------------------------------|
+| `flat`   | single-color shape, crisp at any size                        | small avatars and long lists      |
+| `plush`  | soft shading, fuzzy edge and shiny eyes                      | large avatars, profile pages      |
+| `glass`  | translucent body with rim light, caustics and a specular streak | chat headers, modern UIs       |
+| `jelly`  | glossy gel ball with highlight and soft shadow               | friendly, playful products        |
+| `matrix` | halftone grid of dots with two solid eyes                    | technical or retro looks          |
 
 ```jsx
-<Avatar name="Nova" variant="flat" />
-<Avatar name="Nova" variant="plush" />
+<Avatar name="Nova" variant="glass" />
+<Avatar name="Nova" variant="matrix" />
 ```
 
 ![Eight flat dotfaces](assets/flat.svg)
 
 ![Eight plush dotfaces](assets/plush.svg)
 
-`plush` is drawn with SVG filters. It looks best from about 48px and costs more to render, so prefer `flat` for small avatars and long lists.
+![Eight glass dotfaces](assets/glass.svg)
+
+![Eight jelly dotfaces](assets/jelly.svg)
+
+![Eight matrix dotfaces](assets/matrix.svg)
+
+`flat`, `glass`, `jelly` and `matrix` are drawn with gradients and plain shapes and stay cheap to render. `plush` uses SVG filters for its fur, looks best from about 48px and costs more, so prefer another style for long lists.
 
 #### State
 The `state` prop shows what the agent is doing.
@@ -101,7 +122,7 @@ The `size` prop sets width and height. Numbers are pixels; strings can be any CS
 ```
 
 #### Colors
-The body color is picked from the `colors` palette. In the `flat` variant the eyes turn dark on light colors, so any palette stays readable.
+The body color is picked from the `colors` palette. In `flat`, `glass` and `matrix` the eyes switch between dark and light to stay readable, so any palette stays readable.
 
 ```jsx
 <Avatar name="Juno" colors={['#264653', '#2A9D8F', '#E9C46A', '#F4A261', '#E76F51']} />
@@ -214,7 +235,7 @@ The file keeps its animation when you open it in a browser or use it in an `<img
 
 ## How it works
 
-The name is hashed into a seed. A small seeded generator then picks the color and the numbers that describe the face. The body is not taken from a fixed set of shapes: it is a closed curve with two to six soft lobes, so names turn into pebbles, rounded polygons and flowers. Three eye styles, their distance, size, tilt and position make the rest of the character.
+The name is hashed into a seed. A small seeded generator then picks the color and the numbers that describe the face. The body is not taken from a fixed set of shapes: it is a closed curve with two to six soft lobes, so names turn into pebbles, rounded polygons and flowers. Three eye styles, their distance, size, tilt and position make the rest of the character. Each style then dresses the same silhouette: gradients for `glass` and `jelly`, a lit fur filter for `plush`, a halftone dot grid for `matrix`.
 
 ## Development
 
@@ -232,6 +253,14 @@ Issues and pull requests are welcome at [github.com/briantrp/dotfaces](https://g
 
 dotfaces started as a fork of [boring-avatars](https://github.com/boringdesigners/boring-avatars) by boringdesigners and keeps its idea of deterministic avatars from a name, its component API and its build setup. Thank you for the groundwork.
 
+## Author
+
+Created and maintained by Brian Trepto. Connect on [LinkedIn](https://www.linkedin.com/in/briantrepto/).
+
 ## License
 
-[MIT](LICENSE)
+dotfaces is open source software under the [MIT License](LICENSE).
+
+Copyright (c) 2026 Brian Trepto. Portions copyright (c) 2021 boringdesigners (boring-avatars, MIT).
+
+You may use, copy, modify and distribute dotfaces, including in commercial projects, as long as you keep the copyright notices and the license text.

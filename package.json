@@ -1,6 +1,7 @@
 {
   "name": "dotfaces",
-  "description": "Faces made of dots for AI agents: a tiny React library that turns any name into a unique, animated SVG avatar.",
+  "description": "Animated avatar generator for AI agents, chatbots and assistants: a tiny React library that turns any name into a unique SVG face in five styles.",
+  "author": "Brian Trepto (https://www.linkedin.com/in/briantrepto/)",
   "homepage": "https://github.com/briantrp/dotfaces#readme",
   "version": "0.1.0",
   "repository": {
@@ -12,12 +13,23 @@
   },
   "keywords": [
     "avatar",
-    "ai agent",
-    "agent avatar",
-    "animated avatar",
     "avatar generator",
+    "ai avatar",
+    "ai agent",
+    "ai agent avatar",
+    "agent avatar",
+    "chatbot avatar",
+    "llm",
+    "animated avatar",
+    "animated svg",
+    "profile picture",
+    "default avatar",
+    "placeholder avatar",
+    "identicon",
     "svg",
-    "react"
+    "react",
+    "react component",
+    "typescript"
   ],
   "main": "dist/index.js",
   "module": "dist/index.js",
@@ -37,7 +49,7 @@
     "dev": "vite",
     "build": "tsc --p ./tsconfig.lib.json && vite build",
     "lint": "eslint .",
-    "examples": "npm run build && node scripts/render-examples.mjs",
+    "examples": "npm run build && node scripts/render-examples.mjs && node scripts/render-hero.mjs",
     "preview": "vite preview"
   },
   "peerDependencies": {
