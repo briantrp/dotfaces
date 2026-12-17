@@ -2,10 +2,8 @@
 
 Faces made of dots for AI agents. dotfaces is a tiny open source React library that turns any name into a unique SVG avatar: a soft shape with two dots for eyes that blinks, thinks and speaks.
 
-[![npm version](https://badgen.net/npm/v/dotfaces)](https://www.npmjs.com/package/dotfaces)
-[![npm downloads](https://badgen.net/npm/dm/dotfaces)](https://www.npmjs.com/package/dotfaces)
-[![bundle size](https://badgen.net/bundlephobia/minzip/dotfaces)](https://bundlephobia.com/package/dotfaces)
-[![license](https://badgen.net/npm/license/dotfaces)](LICENSE)
+[![license](https://badgen.net/github/license/briantrp/dotfaces)](LICENSE)
+[![last commit](https://badgen.net/github/last-commit/briantrp/dotfaces)](https://github.com/briantrp/dotfaces/commits)
 
 ![Eight flat dotfaces](assets/flat.svg)
 
