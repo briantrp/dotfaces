@@ -1,8 +1,8 @@
 import styled from 'styled-components'
 
 interface ButtonWrapperProps {
-  icon?: React.ReactNode;
-  hasChildren?: React.ReactNode;
+  $hasIcon?: boolean;
+  $hasChildren?: boolean;
 }
 
 const ButtonWrapper = styled.div<ButtonWrapperProps>`
@@ -12,8 +12,8 @@ const ButtonWrapper = styled.div<ButtonWrapperProps>`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 ${p => p.hasChildren ? `var(--textbox-x)` : 0};
-  ${p => !p.hasChildren && p.icon ? `width: var(--buttonHeight)` : null};
+  padding: 0 ${p => p.$hasChildren ? `var(--textbox-x)` : 0};
+  ${p => !p.$hasChildren && p.$hasIcon ? `width: var(--buttonHeight)` : null};
   background: var(--c-button);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -37,7 +37,7 @@ interface ButtonProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const Button = ({ children, icon, ...props }: ButtonProps) => {
   return (
-    <ButtonWrapper icon={icon} hasChildren={children} {...props}>
+    <ButtonWrapper $hasIcon={Boolean(icon)} $hasChildren={Boolean(children)} {...props}>
       {children}
       {icon && icon}
     </ButtonWrapper>

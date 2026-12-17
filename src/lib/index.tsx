@@ -1,43 +1,26 @@
-import AvatarBauhaus from './components/avatar-bauhaus';
-import AvatarRing from './components/avatar-ring';
-import AvatarPixel from './components/avatar-pixel';
-import AvatarBeam from './components/avatar-beam';
-import AvatarSunset from './components/avatar-sunset';
-import AvatarMarble from './components/avatar-marble';
-import type { AvatarProps } from './components/types';
+import DotFace from './components/dot-face';
+import type { AvatarProps, DotFaceState, DotFaceVariant } from './components/types';
 
-const AVATAR_VARIANTS = {
-  pixel: AvatarPixel,
-  bauhaus: AvatarBauhaus,
-  ring: AvatarRing,
-  beam: AvatarBeam,
-  sunset: AvatarSunset,
-  marble: AvatarMarble,
-  geometric: AvatarBeam, // Deprecated, use 'beam'
-  abstract: AvatarBauhaus, // Deprecated, use 'bauhaus'
-};
+export const DEFAULT_COLORS = [
+  '#F04F4F',
+  '#F58A3C',
+  '#F2B63D',
+  '#3DBE7A',
+  '#2FB3A6',
+  '#3D8BF5',
+  '#8B5CF6',
+  '#EC4F9E',
+];
 
 const Avatar = ({
-  variant = 'marble',
-  colors = ['#92A1C6', '#146A7C', '#F0AB3D', '#C271B4', '#C20D90'],
+  colors = DEFAULT_COLORS,
   name = 'Clara Barton',
-  title = false,
   size = '40px',
-  square = false,
   ...otherProps
-}: Partial<AvatarProps> & { variant?: keyof typeof AVATAR_VARIANTS }) => {
-  const AvatarComponent = AVATAR_VARIANTS[variant] || AvatarMarble;
-
-  return (
-    <AvatarComponent
-      colors={colors}
-      name={name}
-      title={title}
-      size={size}
-      square={square}
-      {...otherProps}
-    />
-  );
+}: Partial<AvatarProps>) => {
+  const palette = colors.length > 0 ? colors : DEFAULT_COLORS;
+  return <DotFace colors={palette} name={name} size={size} {...otherProps} />;
 };
 
+export type { AvatarProps, DotFaceState, DotFaceVariant };
 export default Avatar;
