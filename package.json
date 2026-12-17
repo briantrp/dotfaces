@@ -1,25 +1,33 @@
 {
-  "name": "boring-avatars",
-  "description": "Boring avatars is a tiny JavaScript React library that generates custom, SVG-based, round avatars from any username and color palette.",
-  "homepage": "https://boringavatars.com/",
-  "version": "2.0.4",
+  "name": "dotfaces",
+  "description": "Faces made of dots for AI agents: a tiny React library that turns any name into a unique, animated SVG avatar.",
+  "homepage": "https://github.com/briantrp/dotfaces#readme",
+  "version": "0.1.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/boringdesigners/boring-avatars"
+    "url": "https://github.com/briantrp/dotfaces"
   },
   "bugs": {
-    "url": "https://github.com/boringdesigners/boring-avatars/issues"
+    "url": "https://github.com/briantrp/dotfaces/issues"
   },
   "keywords": [
     "avatar",
-    "gravatar",
-    "profile picture",
-    "user avatar",
+    "ai agent",
+    "agent avatar",
+    "animated avatar",
     "avatar generator",
-    "avatar placeholder"
+    "svg",
+    "react"
   ],
   "main": "dist/index.js",
+  "module": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "files": [
     "dist/*"
   ],
@@ -29,6 +37,7 @@
     "dev": "vite",
     "build": "tsc --p ./tsconfig.lib.json && vite build",
     "lint": "eslint .",
+    "examples": "npm run build && node scripts/render-examples.mjs",
     "preview": "vite preview"
   },
   "peerDependencies": {
