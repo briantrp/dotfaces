@@ -1,6 +1,7 @@
 import * as React from 'react';
-import { SIZE, generateFace, outlineToPath, type EyeType } from '../generate';
-import { getContrast } from '../utilities';
+import { SIZE, generateFace, outlineToPath } from '../generate';
+import Eye from './variants/eyes';
+import { VARIANTS } from './variants';
 import type { AvatarProps } from './types';
 
 const STYLES = `
@@ -20,28 +21,6 @@ const STYLES = `
 @media (prefers-reduced-motion:reduce){.df-a *{animation:none!important}}
 `;
 
-const PLUSH_FACE = '#16161A';
-
-const Eye = ({ type, x, fill, plush }: { type: EyeType; x: number; fill: string; plush: boolean }) => {
-  // Plush eyes are a little larger so the highlights have room.
-  const k = plush ? 1.18 : 1;
-  return (
-    <>
-      {type === 'pill' && (
-        <rect x={x - 2.3 * k} y={-5.5 * k} width={4.6 * k} height={11 * k} rx={2.3 * k} fill={fill} />
-      )}
-      {type === 'dot' && <circle cx={x} cy={0} r={3.7 * k} fill={fill} />}
-      {type === 'oval' && <ellipse cx={x} cy={0} rx={3.2 * k} ry={4.7 * k} fill={fill} />}
-      {plush && (
-        <>
-          <circle cx={x - 1.1} cy={-2} r={1.25} fill="#FFFFFF" fillOpacity={0.95} />
-          <circle cx={x + 1.2} cy={1.9} r={0.6} fill="#FFFFFF" fillOpacity={0.55} />
-        </>
-      )}
-    </>
-  );
-};
-
 const DotFace = ({
   name,
   colors,
@@ -58,20 +37,17 @@ const DotFace = ({
 }: AvatarProps) => {
   const id = React.useId();
   const face = generateFace(name, colors);
-  const plush = variant === 'plush';
+  const spec = VARIANTS[variant] ?? VARIANTS.flat;
 
-  const center = SIZE / 2;
-  const bodyY = plush ? center - 1.5 : center;
-  const path = outlineToPath(face.outline, center, bodyY, plush ? 29 : 33);
-  const faceColor = plush ? PLUSH_FACE : getContrast(face.color);
+  const cx = SIZE / 2;
+  const cy = cx - spec.lift;
+  const path = outlineToPath(face.outline, cx, cy, spec.radius);
+  const context = { id, face, path, cx, cy, radius: spec.radius };
+  const eyeColor = spec.eyeColor(face);
   const thinking = state === 'thinking';
+  const { Defs, Under, Body } = spec;
 
-  const classes = [
-    'df',
-    `df-${state}`,
-    animated === 'auto' ? 'df-a' : undefined,
-    className,
-  ]
+  const classes = ['df', `df-${state}`, animated === 'auto' ? 'df-a' : undefined, className]
     .filter(Boolean)
     .join(' ');
 
@@ -89,91 +65,9 @@ const DotFace = ({
     >
       {title && <title>{name}</title>}
       {animated === 'auto' && <style>{STYLES}</style>}
-      {plush && (
+      {Defs && (
         <defs>
-          <radialGradient id={`${id}sh`} cx={0.42} cy={0.34} r={0.8}>
-            <stop offset={0.6} stopColor="#000000" stopOpacity={0} />
-            <stop offset={1} stopColor="#000000" stopOpacity={0.18} />
-          </radialGradient>
-          <filter id={`${id}blur`} x="-30%" y="-100%" width="160%" height="300%">
-            <feGaussianBlur stdDeviation={1.6} />
-          </filter>
-          <filter
-            id={`${id}fur`}
-            x="-20%"
-            y="-20%"
-            width="140%"
-            height="140%"
-            colorInterpolationFilters="sRGB"
-          >
-            {/* Two layers of noise: tufts bend the outline, fibres fray it. */}
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency={0.11}
-              numOctaves={1}
-              seed={face.noiseSeed}
-              result="tufts"
-            />
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency={0.85}
-              numOctaves={2}
-              seed={face.noiseSeed}
-              result="fibres"
-            />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="tufts"
-              scale={3}
-              xChannelSelector="R"
-              yChannelSelector="G"
-              result="bent"
-            />
-            <feDisplacementMap
-              in="bent"
-              in2="fibres"
-              scale={5}
-              xChannelSelector="R"
-              yChannelSelector="G"
-              result="fuzzy"
-            />
-            <feGaussianBlur in="fuzzy" stdDeviation={0.3} result="soft" />
-            {/* Height map: the blurred silhouette makes a pillow, the fibres add relief. */}
-            <feGaussianBlur in="soft" stdDeviation={8} result="pillow" />
-            <feComposite
-              in="pillow"
-              in2="fibres"
-              operator="arithmetic"
-              k1={0}
-              k2={0.72}
-              k3={0.14}
-              k4={0}
-              result="height"
-            />
-            <feDiffuseLighting
-              in="height"
-              surfaceScale={6}
-              diffuseConstant={1.38}
-              lightingColor="#FFFFFF"
-              result="diffuse"
-            >
-              <feDistantLight azimuth={225} elevation={58} />
-            </feDiffuseLighting>
-            <feComposite in="diffuse" in2="soft" operator="in" result="shade" />
-            <feBlend in="shade" in2="soft" mode="multiply" result="lit" />
-            <feSpecularLighting
-              in="height"
-              surfaceScale={6}
-              specularConstant={0.3}
-              specularExponent={10}
-              lightingColor="#FFFFFF"
-              result="specular"
-            >
-              <feDistantLight azimuth={225} elevation={58} />
-            </feSpecularLighting>
-            <feComposite in="specular" in2="soft" operator="in" result="shine" />
-            <feComposite in="lit" in2="shine" operator="arithmetic" k1={0} k2={1} k3={1} k4={0} />
-          </filter>
+          <Defs {...context} />
         </defs>
       )}
       {background && (
@@ -185,46 +79,29 @@ const DotFace = ({
           fillOpacity={0.16}
         />
       )}
-      {plush && (
-        <ellipse
-          cx={center}
-          cy={72.5}
-          rx={19}
-          ry={2.4}
-          fill="#000000"
-          fillOpacity={0.22}
-          filter={`url(#${id}blur)`}
-        />
-      )}
+      {Under && <Under {...context} />}
       <g className="df-body">
-        {plush ? (
-          <g filter={`url(#${id}fur)`}>
-            <path d={path} fill={face.color} />
-            <path d={path} fill={`url(#${id}sh)`} />
-          </g>
-        ) : (
-          <path d={path} fill={face.color} />
-        )}
+        <Body {...context} />
         <g
-          transform={`translate(${(center + face.offsetX + (thinking ? 1.5 : 0)).toFixed(2)} ${(
-            bodyY +
+          transform={`translate(${(cx + face.offsetX + (thinking ? 1.5 : 0)).toFixed(2)} ${(
+            cy +
             face.offsetY -
             (thinking ? 3 : 0)
           ).toFixed(2)}) rotate(${face.tilt.toFixed(1)}) scale(${face.eyeScale.toFixed(2)})`}
         >
           <g className="df-look">
-            {plush && face.cheeks && (
+            {spec.cheeks && face.cheeks && (
               <>
                 <ellipse cx={-face.eyeGap - 4.5} cy={6.5} rx={3} ry={2} fill="#FF5C8A" fillOpacity={0.5} />
                 <ellipse cx={face.eyeGap + 4.5} cy={6.5} rx={3} ry={2} fill="#FF5C8A" fillOpacity={0.5} />
               </>
             )}
             <g className="df-eyes">
-              <Eye type={face.eyeType} x={-face.eyeGap} fill={faceColor} plush={plush} />
-              <Eye type={face.eyeType} x={face.eyeGap} fill={faceColor} plush={plush} />
+              <Eye type={face.eyeType} x={-face.eyeGap} fill={eyeColor} style={spec.eyes} />
+              <Eye type={face.eyeType} x={face.eyeGap} fill={eyeColor} style={spec.eyes} />
             </g>
             {state === 'speaking' && (
-              <ellipse className="df-mouth" cx={0} cy={9.5} rx={2.7} ry={2.2} fill={faceColor} />
+              <ellipse className="df-mouth" cx={0} cy={9.5} rx={2.7} ry={2.2} fill={eyeColor} />
             )}
           </g>
         </g>

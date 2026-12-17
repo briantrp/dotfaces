@@ -9,11 +9,11 @@ import type { DotFaceState, DotFaceVariant } from '../lib';
 const paletteColors = colors;
 
 const Header = styled.header`
-  display: grid;
-  grid-template-columns: auto auto 1fr auto auto auto auto;
+  display: flex;
+  flex-wrap: wrap;
   padding: var(--pagePadding);
   align-items: center;
-  grid-gap: var(--sp-s);
+  gap: var(--sp-s);
 `;
 
 const ColorsSection = styled.div`
@@ -202,7 +202,7 @@ export const Playground = () => {
       </Banner>
       <Header>
         <SegmentGroup>
-          {(['flat', 'plush'] as const).map((variantItem) => (
+          {(['flat', 'plush', 'glass', 'jelly', 'matrix'] as const).map((variantItem) => (
             <Segment
               key={variantItem}
               onClick={() => setVariant(variantItem)}

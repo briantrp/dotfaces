@@ -24,6 +24,9 @@ const strip = (faces) => {
 const images = {
   'flat.svg': strip(NAMES.map((name) => ({ name, variant: 'flat' }))),
   'plush.svg': strip(NAMES.map((name) => ({ name, variant: 'plush' }))),
+  'glass.svg': strip(NAMES.map((name) => ({ name, variant: 'glass' }))),
+  'jelly.svg': strip(NAMES.map((name) => ({ name, variant: 'jelly' }))),
+  'matrix.svg': strip(NAMES.map((name) => ({ name, variant: 'matrix' }))),
   'states.svg': strip(
     ['idle', 'thinking', 'speaking'].flatMap((state) => [
       { name: 'Nova', variant: 'flat', state },
