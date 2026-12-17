@@ -1,264 +1,276 @@
-import { useEffect, useRef, useState } from 'react';
-import styled from 'styled-components';
-import { SegmentGroup, Segment, Button, BaseStyles, ColorDot } from './ui-system';
-import colors from 'nice-color-palettes/1000.json';
-import { exampleNames } from './example-names';
-import Avatar from '../lib';
+import { useRef, useState } from 'react';
+import Avatar, { DEFAULT_COLORS } from '../lib';
 import type { DotFaceState, DotFaceVariant } from '../lib';
+import { AGENT_NAMES } from './names';
+import { PALETTES, randomPalette } from './palettes';
 
-const paletteColors = colors;
+const VARIANTS: { id: DotFaceVariant; label: string }[] = [
+  { id: 'flat', label: 'Flat' },
+  { id: 'plush', label: 'Plush' },
+  { id: 'glass', label: 'Glass' },
+  { id: 'jelly', label: 'Jelly' },
+  { id: 'matrix', label: 'Matrix' },
+];
 
-const Header = styled.header`
-  display: flex;
-  flex-wrap: wrap;
-  padding: var(--pagePadding);
-  align-items: center;
-  gap: var(--sp-s);
-`;
+const STATES: { id: DotFaceState; label: string }[] = [
+  { id: 'idle', label: 'Idle' },
+  { id: 'thinking', label: 'Thinking' },
+  { id: 'speaking', label: 'Speaking' },
+];
 
-const ColorsSection = styled.div`
-  display: inline-grid;
-  grid-template-columns: repeat(5, 1fr);
-  max-width: max-content;
-  grid-gap: var(--sp-xs);
-`;
+const slug = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '') || 'avatar';
 
-const Banner = styled.div`
-  background: var(--c-body);
-  color: var(--c-background);
-  padding: var(--sp-l);
-`;
+const randomName = (current: string) => {
+  const options = AGENT_NAMES.filter((name) => name !== current);
+  return options[Math.floor(Math.random() * options.length)];
+};
 
-const AvatarsGrid = styled.div`
-  display: grid;
-  grid-gap: var(--sp-l) var(--sp-s);
-  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-  padding: var(--pagePadding);
-`;
-
-const AvatarContainer = styled.div`
-  display: grid;
-  grid-gap: var(--sp-s);
-  padding: 0 var(--sp-m);
-  font-size: 0.8rem;
-`;
-
-const AvatarSection = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-`;
-
-const Input = styled.input`
-  padding: var(--textbox);
-  font: inherit;
-  color: inherit;
-  border: 1px solid transparent;
-  transition: 0.5s;
-  width: 100%;
-  text-align: center;
-  border-radius: 100rem;
-  background: transparent;
-
-  &:hover {
-    border-color: var(--c-fieldHover);
-    transition: 0.2s;
-  }
-
-  &:focus {
-    border-color: var(--c-fieldFocus);
-    outline: none;
-  }
-`;
-
-interface AvatarWrapperProps {
-  name: string;
-  playgroundColors: string[];
-  size: number;
-  square: boolean;
-  variant: DotFaceVariant;
-  state: DotFaceState;
-  background: boolean;
-}
-
-const AvatarWrapper = ({
-  name,
-  playgroundColors,
-  size,
-  square,
-  variant,
-  state,
-  background,
-}: AvatarWrapperProps) => {
-  const [avatarName, setAvatarName] = useState<string>(name);
-  const handleFocus = (event: React.FocusEvent<HTMLInputElement>) => event.target.select();
-  const ref = useRef<HTMLDivElement>(null);
-  const [copyValue, setCopyValue] = useState<string>(name);
-
-  useEffect(() => {
-    if (ref.current) {
-      const svgNode = ref.current.innerHTML;
-      const svgStart = svgNode.indexOf('<svg');
-      const svgEnd = svgNode.indexOf('</svg>') + 6;
-      const svgResult = svgNode.substring(svgStart, svgEnd).toString();
-
-      setCopyValue(svgResult);
-    }
-  }, [copyValue, variant, state, background, playgroundColors]);
-
+const CopyButton = ({ text, label }: { text: string | (() => string); label: string }) => {
+  const [copied, setCopied] = useState(false);
   return (
-    <AvatarContainer>
-      <AvatarSection className="Avatar" ref={ref}>
-        <Avatar
-          name={avatarName}
-          colors={playgroundColors}
-          size={size}
-          variant={variant}
-          square={square}
-          state={state}
-          background={background}
-        />
-      </AvatarSection>
-      <Input
-        value={avatarName}
-        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAvatarName(e.target.value)}
-        onFocus={handleFocus}
-      />
-    </AvatarContainer>
+    <button
+      type="button"
+      className="btn"
+      onClick={() =>
+        navigator.clipboard.writeText(typeof text === 'function' ? text() : text).then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1500);
+        })
+      }
+    >
+      {copied ? 'Copied' : label}
+    </button>
   );
 };
 
-const getRandomPaletteIndex = (): number => Math.floor(Math.random() * paletteColors.length);
-
-const avatarSizes: Record<string, number> = {
-  small: 40,
-  medium: 80,
-  large: 128,
+type SegmentedProps<T extends string> = {
+  label: string;
+  value: T;
+  options: { id: T; label: string }[];
+  onChange: (value: T) => void;
 };
 
-const SizeDotWrapper = styled(Button)<{ $isSelected: boolean }>`
-  ${(p) => (p.$isSelected ? `background-color: var(--c-background)` : null)};
-  ${(p) => !p.$isSelected && `color: var(--c-fade)`};
-
-  &:hover {
-    ${(p) => p.$isSelected && `background-color: var(--c-background)`};
-  }
-`;
-
-const Dot = styled.div<{ size: number }>`
-  width: ${(p) => p.size}px;
-  height: ${(p) => p.size}px;
-  background-color: currentColor;
-  border-radius: 10rem;
-`;
-
-const SizeDot = ({
-  size,
-  isSelected,
-  onClick,
-}: {
-  size: number;
-  isSelected: boolean;
-  onClick?: () => void;
-}) => {
-  const getSize = () => {
-    switch (size) {
-      case avatarSizes.small:
-        return 8;
-      case avatarSizes.medium:
-        return 14;
-      case avatarSizes.large:
-        return 20;
-      default:
-        return 0;
-    }
-  };
-  return <SizeDotWrapper $isSelected={isSelected} icon={<Dot size={getSize()} />} onClick={onClick} />;
-};
+const Segmented = <T extends string>({ label, value, options, onChange }: SegmentedProps<T>) => (
+  <div className="field">
+    <span className="field-label">{label}</span>
+    <div className="seg" role="group" aria-label={label}>
+      {options.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          aria-pressed={option.id === value}
+          onClick={() => onChange(option.id)}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  </div>
+);
 
 export const Playground = () => {
-  const defaultPlaygroundColors = ['#F04F4F', '#F2B63D', '#3DBE7A', '#3D8BF5', '#8B5CF6'];
-  const [playgroundColors, setPlaygroundColors] = useState(defaultPlaygroundColors);
-
-  const setColor = (index: number, color: string) =>
-    setPlaygroundColors(playgroundColors.map((current, i) => (i === index ? color : current)));
-
-  const handleRandomColors = () => {
-    setPlaygroundColors(paletteColors[getRandomPaletteIndex()]);
-  };
-
-  const [avatarSize, setAvatarSize] = useState(avatarSizes.medium);
+  const [name, setName] = useState('Nova');
   const [variant, setVariant] = useState<DotFaceVariant>('flat');
   const [state, setState] = useState<DotFaceState>('idle');
-  const [hasBackground, setBackground] = useState(false);
-  const [isSquare, setSquare] = useState(false);
+  const [animated, setAnimated] = useState(true);
+  const [colors, setColors] = useState<string[]>(DEFAULT_COLORS);
+  const [background, setBackground] = useState(false);
+  const [square, setSquare] = useState(false);
+  const [size, setSize] = useState(180);
+  const stage = useRef<HTMLDivElement>(null);
+
+  const svgMarkup = () => {
+    const svg = stage.current?.querySelector('svg');
+    if (!svg) return '';
+    const clone = svg.cloneNode(true) as SVGSVGElement;
+    clone.setAttribute('width', String(size));
+    clone.setAttribute('height', String(size));
+    return new XMLSerializer().serializeToString(clone);
+  };
+
+  const downloadSvg = () => {
+    const blob = new Blob([svgMarkup()], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${slug(name)}-${variant}.svg`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const isDefaultPalette = colors.join() === DEFAULT_COLORS.join();
+  const props = [
+    `name="${name}"`,
+    variant !== 'flat' && `variant="${variant}"`,
+    state !== 'idle' && `state="${state}"`,
+    !animated && 'animated={false}',
+    background && 'background',
+    square && 'square',
+    size !== 40 && `size={${size}}`,
+    !isDefaultPalette && `colors={${JSON.stringify(colors)}}`,
+  ].filter(Boolean);
+  const code = `<Avatar ${props.join(' ')} />`;
+
+  const setColor = (index: number, color: string) =>
+    setColors(colors.map((current, i) => (i === index ? color : current)));
 
   return (
-    <>
-      <BaseStyles />
-      <Banner>
-        dotfaces playground: faces made of dots for AI agents. Type any name below a face to see
-        what it turns into.
-      </Banner>
-      <Header>
-        <SegmentGroup>
-          {(['flat', 'plush', 'glass', 'jelly', 'matrix'] as const).map((variantItem) => (
-            <Segment
-              key={variantItem}
-              onClick={() => setVariant(variantItem)}
-              isSelected={variantItem === variant}
-            >
-              {variantItem}
-            </Segment>
-          ))}
-        </SegmentGroup>
-        <SegmentGroup>
-          {(['idle', 'thinking', 'speaking'] as const).map((stateItem) => (
-            <Segment
-              key={stateItem}
-              onClick={() => setState(stateItem)}
-              isSelected={stateItem === state}
-            >
-              {stateItem}
-            </Segment>
-          ))}
-        </SegmentGroup>
-        <ColorsSection>
-          {playgroundColors.map((color, index) => (
-            <ColorDot key={index} value={color} onChange={(next) => setColor(index, next)} />
-          ))}
-        </ColorsSection>
-
-        <Button onClick={() => handleRandomColors()}>Random palette</Button>
-        <Button onClick={() => setBackground(!hasBackground)}>
-          {hasBackground ? 'No background' : 'Background'}
-        </Button>
-        <Button onClick={() => setSquare(!isSquare)}>{isSquare ? 'Round' : 'Square'}</Button>
-        <SegmentGroup>
-          {Object.entries(avatarSizes).map(([, value], index) => (
-            <SizeDot
-              key={index}
-              onClick={() => setAvatarSize(value)}
-              isSelected={value === avatarSize}
-              size={value}
+    <div className="pg glass">
+      <div className="pg-controls">
+        <div className="field">
+          <label className="field-label" htmlFor="pg-name">
+            Name
+          </label>
+          <div className="row">
+            <input
+              id="pg-name"
+              className="input"
+              value={name}
+              maxLength={60}
+              spellCheck={false}
+              onChange={(event) => setName(event.target.value)}
+              onFocus={(event) => event.target.select()}
             />
-          ))}
-        </SegmentGroup>
-      </Header>
-      <AvatarsGrid>
-        {exampleNames.map((exampleName, name) => (
-          <AvatarWrapper
-            key={name}
-            size={avatarSize}
-            square={isSquare}
-            name={exampleName}
-            playgroundColors={playgroundColors}
+            <button type="button" className="btn" onClick={() => setName(randomName(name))}>
+              Shuffle
+            </button>
+          </div>
+        </div>
+
+        <Segmented label="Style" value={variant} options={VARIANTS} onChange={setVariant} />
+        <Segmented label="State" value={state} options={STATES} onChange={setState} />
+
+        <div className="field">
+          <span className="field-label">Colors</span>
+          <div className="chips">
+            {PALETTES.map((palette) => (
+              <button
+                key={palette.id}
+                type="button"
+                className="chip"
+                aria-label={`${palette.label} palette`}
+                aria-pressed={palette.colors.join() === colors.join()}
+                title={palette.label}
+                onClick={() => setColors(palette.colors)}
+              >
+                {palette.colors.slice(0, 4).map((color) => (
+                  <i key={color} style={{ background: color }} />
+                ))}
+              </button>
+            ))}
+            <button type="button" className="btn btn-small" onClick={() => setColors(randomPalette())}>
+              Random
+            </button>
+          </div>
+          <div className="swatches">
+            {colors.map((color, index) => (
+              <input
+                key={index}
+                type="color"
+                value={color}
+                aria-label={`Color ${index + 1}`}
+                onChange={(event) => setColor(index, event.target.value.toUpperCase())}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="field">
+          <label className="field-label" htmlFor="pg-size">
+            Size <b>{size}px</b>
+          </label>
+          <input
+            id="pg-size"
+            className="range"
+            type="range"
+            min={48}
+            max={320}
+            step={4}
+            value={size}
+            onChange={(event) => setSize(Number(event.target.value))}
+          />
+        </div>
+
+        <div className="toggles">
+          <label>
+            <input type="checkbox" checked={animated} onChange={(e) => setAnimated(e.target.checked)} />
+            Animation
+          </label>
+          <label>
+            <input type="checkbox" checked={background} onChange={(e) => setBackground(e.target.checked)} />
+            Background
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={square}
+              disabled={!background}
+              onChange={(e) => setSquare(e.target.checked)}
+            />
+            Square
+          </label>
+        </div>
+      </div>
+
+      <div className="pg-output">
+        <div className="stage" ref={stage}>
+          <Avatar
+            name={name || 'Nova'}
             variant={variant}
             state={state}
-            background={hasBackground}
+            animated={animated ? 'auto' : false}
+            colors={colors}
+            background={background}
+            square={square}
+            size={size}
           />
-        ))}
-      </AvatarsGrid>
-    </>
+        </div>
+
+        <div className="actions">
+          <button type="button" className="btn btn-primary" onClick={downloadSvg}>
+            Download SVG
+          </button>
+          <CopyButton text={svgMarkup} label="Copy SVG" />
+        </div>
+        <p className="note">
+          The SVG includes its animation. Switch animation off for a still image.
+        </p>
+
+        <div className="code-line">
+          <code>{code}</code>
+          <CopyButton text={code} label="Copy code" />
+        </div>
+
+        <h3 className="grid-title">Same settings, other names</h3>
+        <div className="faces">
+          {AGENT_NAMES.map((agent) => (
+            <button
+              key={agent}
+              type="button"
+              className="face"
+              aria-label={`Use the name ${agent}`}
+              aria-pressed={agent === name}
+              onClick={() => setName(agent)}
+            >
+              <Avatar
+                name={agent}
+                variant={variant}
+                state={state}
+                animated={animated ? 'auto' : false}
+                colors={colors}
+                background={background}
+                square={square}
+                size={64}
+              />
+              <span>{agent}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 };

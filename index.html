@@ -2,16 +2,410 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>dotfaces: Animated Avatar Generator for AI Agents (React)</title>
     <meta
       name="description"
-      content="dotfaces turns any name into a unique, animated SVG face for AI agents."
+      content="Open source React avatar generator for AI agents and chatbots. Unique animated SVG faces from any name in five styles, with idle, thinking and speaking states."
     />
-    <title>dotfaces</title>
+    <meta
+      name="keywords"
+      content="avatar generator, AI agent avatar, chatbot avatar, animated SVG avatar, React avatar component, LLM avatar, default profile picture, identicon"
+    />
+    <meta name="author" content="Brian Trepto" />
+    <meta name="theme-color" content="#fbfaf6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0f14" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href="https://briantrp.github.io/dotfaces/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="dotfaces" />
+    <meta property="og:title" content="dotfaces: Animated Avatar Generator for AI Agents" />
+    <meta
+      property="og:description"
+      content="Turn any name into a unique animated SVG face. Five styles, idle, thinking and speaking states, open source for React."
+    />
+    <meta property="og:url" content="https://briantrp.github.io/dotfaces/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="dotfaces: Animated Avatar Generator for AI Agents" />
+    <meta
+      name="twitter:description"
+      content="Turn any name into a unique animated SVG face. Open source React library with five styles."
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "dotfaces",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Web",
+            "description": "Open source React library that generates unique animated SVG avatars for AI agents, chatbots and LLM apps from any name.",
+            "url": "https://briantrp.github.io/dotfaces/",
+            "license": "https://opensource.org/licenses/MIT",
+            "codeRepository": "https://github.com/briantrp/dotfaces",
+            "programmingLanguage": "TypeScript",
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "author": {
+              "@type": "Person",
+              "name": "Brian Trepto",
+              "url": "https://www.linkedin.com/in/briantrepto/"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "What is dotfaces?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "dotfaces is an open source React library that turns any name or ID into a unique animated SVG avatar. It is built for AI agents, chatbots and LLM powered apps and comes in five styles: flat, plush, glass, jelly and matrix."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I create an avatar for an AI agent?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Install the package with npm install dotfaces, import the Avatar component and pass the agent's name or ID: <Avatar name=\"Research agent\" />. The same name always produces the same face."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I download the avatars as SVG files?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Use the Download SVG button in the playground, or render the component to a string with renderToStaticMarkup and save the result. The SVG keeps its animation unless you turn it off."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Do the avatars animate, and what about reduced motion?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Faces breathe and blink while idle, sway while thinking and bounce while speaking. The animation is plain CSS inside the SVG and stops completely when the user has prefers-reduced-motion enabled."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does dotfaces work with Next.js and server-side rendering?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. dotfaces renders the same markup on the server and in the browser and needs no client-side JavaScript for its animation, so it works in Next.js, Remix and Astro."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is dotfaces free for commercial use?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. dotfaces is released under the MIT License. You may use, modify and distribute it in commercial projects as long as you keep the copyright notice."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div class="bg" aria-hidden="true"></div>
+
+    <header class="nav-wrap">
+      <nav class="nav glass" aria-label="Main">
+        <a class="brand" href="#top" aria-label="dotfaces home">
+          <svg class="brand-mark" viewBox="0 0 80 80" width="28" height="28" aria-hidden="true"><path d="M71.83 40.85Q70.76 42.58 69.53 44.07Q68.30 45.56 67.24 46.85Q66.18 48.15 65.53 49.41Q64.87 50.66 64.66 52.07Q64.45 53.47 64.55 55.14Q64.64 56.81 64.77 58.74Q64.89 60.67 64.73 62.69Q64.58 64.71 63.92 66.56Q63.26 68.41 62.03 69.81Q60.79 71.20 59.09 71.95Q57.38 72.69 55.42 72.74Q53.45 72.79 51.48 72.32Q49.51 71.84 47.71 71.13Q45.92 70.42 44.36 69.81Q42.80 69.20 41.40 68.97Q40.00 68.73 38.60 68.97Q37.20 69.20 35.64 69.81Q34.08 70.42 32.29 71.13Q30.49 71.84 28.52 72.32Q26.55 72.79 24.58 72.74Q22.62 72.69 20.91 71.95Q19.21 71.20 17.97 69.81Q16.74 68.41 16.08 66.56Q15.42 64.71 15.27 62.69Q15.11 60.67 15.23 58.74Q15.36 56.81 15.45 55.14Q15.55 53.47 15.34 52.07Q15.13 50.66 14.47 49.41Q13.82 48.15 12.76 46.85Q11.70 45.56 10.47 44.07Q9.24 42.58 8.17 40.85Q7.11 39.13 6.56 37.24Q6.00 35.36 6.18 33.50Q6.35 31.65 7.30 30.05Q8.25 28.45 9.80 27.25Q11.36 26.05 13.24 25.27Q15.11 24.50 16.98 24.02Q18.85 23.54 20.47 23.12Q22.09 22.69 23.36 22.06Q24.63 21.43 25.62 20.42Q26.62 19.40 27.52 17.99Q28.43 16.59 29.46 14.96Q30.49 13.33 31.81 11.78Q33.12 10.24 34.75 9.12Q36.37 8.01 38.18 7.61Q40.00 7.21 41.82 7.61Q43.63 8.01 45.25 9.12Q46.88 10.24 48.19 11.78Q49.51 13.33 50.54 14.96Q51.57 16.59 52.48 17.99Q53.38 19.40 54.38 20.42Q55.37 21.43 56.64 22.06Q57.91 22.69 59.53 23.12Q61.15 23.54 63.02 24.02Q64.89 24.50 66.76 25.27Q68.64 26.05 70.20 27.25Q71.75 28.45 72.70 30.05Q73.65 31.65 73.82 33.50Q74.00 35.36 73.44 37.24Q72.89 39.13 71.83 40.85Z" fill="#8B5CF6"/><rect x="29.7" y="33" width="4.6" height="11" rx="2.3" fill="#fff"/><rect x="45.7" y="33" width="4.6" height="11" rx="2.3" fill="#fff"/></svg>
+          dotfaces
+        </a>
+        <a href="#playground">Playground</a>
+        <a class="nav-opt" href="#features">Features</a>
+        <a class="nav-opt" href="#usage">Usage</a>
+        <a class="nav-opt" href="#faq">FAQ</a>
+        <a class="nav-opt" href="#about">About</a>
+        <a class="nav-gh" href="https://github.com/briantrp/dotfaces" rel="noopener"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-faces" id="hero-faces" aria-hidden="true"></div>
+        <div class="hero-head wrap">
+          <p class="eyebrow">Open source · React · MIT</p>
+          <h1>Animated avatar generator for AI agents</h1>
+          <p class="lead">
+            dotfaces turns any name into a unique, animated SVG face. Give your agents, chatbots and
+            assistants a friendly identity with five styles and live idle, thinking and speaking states.
+          </p>
+          <div class="cta">
+            <a class="btn btn-primary" href="#playground">Open the full playground</a>
+            <a class="btn gh-btn" href="https://github.com/briantrp/dotfaces" rel="noopener">
+              <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="currentColor">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
+              </svg>
+              Star on GitHub
+              <span class="star-count" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg><b data-stars></b></span>
+            </a>
+          </div>
+          <div class="install">
+            <code>npm install dotfaces</code>
+            <button type="button" class="btn btn-small" data-copy="npm install dotfaces">Copy</button>
+          </div>
+        </div>
+        <div class="wrap" id="hero-demo"></div>
+      </section>
+
+      <section id="playground" class="section wrap">
+        <h2>Avatar playground</h2>
+        <p class="section-lead">
+          Type a name, pick a style, state and colors, then download the SVG or copy the React code.
+          The same name always gives the same face.
+        </p>
+        <div id="playground-root"></div>
+        <noscript>
+          <p class="section-lead">The interactive playground needs JavaScript.</p>
+        </noscript>
+      </section>
+
+      <section id="features" class="section wrap">
+        <h2>Why dotfaces for AI agent avatars</h2>
+        <div class="bento">
+          <article class="card glass span-3">
+            <h3>Unique face for every name</h3>
+            <p>Shape, color and eyes come from a seeded hash of the name or ID, so an agent keeps the same avatar across sessions, devices and servers. No uploads, no storage.</p>
+            <div class="visual" data-visual="names" aria-hidden="true"></div>
+          </article>
+          <article class="card glass span-3">
+            <h3>Five styles</h3>
+            <p>Crisp <strong>flat</strong>, fuzzy <strong>plush</strong>, translucent <strong>glass</strong>, glossy <strong>jelly</strong> and halftone <strong>matrix</strong>. A name keeps its face when you switch the style.</p>
+            <div class="visual" data-visual="styles" aria-hidden="true"></div>
+          </article>
+          <article class="card glass span-2">
+            <h3>Idle, thinking and speaking</h3>
+            <p>Show what your agent is doing. Faces breathe and blink, sway while thinking and bounce while speaking, all with plain CSS animation.</p>
+            <div class="visual" data-visual="states" aria-hidden="true"></div>
+          </article>
+          <article class="card glass span-2">
+            <h3>Tiny and server-render friendly</h3>
+            <p>A few kilobytes gzipped, fully typed, no dependencies besides React. Works in Next.js, Remix and Astro without client-side JavaScript for the animation.</p>
+            <div class="visual" data-visual="sizes" aria-hidden="true"></div>
+          </article>
+          <article class="card glass span-2">
+            <h3>Accessible by default</h3>
+            <p>Respects <code>prefers-reduced-motion</code>, offers an accessible title and keeps the state readable without movement.</p>
+            <div class="visual" data-visual="motion" aria-hidden="true"></div>
+          </article>
+          <article class="card glass span-6 license">
+            <div>
+              <h3>Open source under MIT</h3>
+              <p>Free for personal and commercial use. Export any face as an SVG file or render it to a string on the server.</p>
+            </div>
+            <ul class="pills">
+              <li>MIT License</li>
+              <li>Commercial use</li>
+              <li>SVG export</li>
+              <li>TypeScript types</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="section wrap">
+        <h2>Made for chatbots, agents and LLM apps</h2>
+        <ul class="uses">
+          <li>AI agent and assistant avatars in chat interfaces</li>
+          <li>Multi-agent dashboards and agent lists</li>
+          <li>Live status indicators for thinking and speaking</li>
+          <li>Default profile pictures for users and teams</li>
+          <li>Placeholder avatars, identicons and test data</li>
+        </ul>
+      </section>
+
+      <section id="usage" class="section wrap">
+        <h2>Get started in four steps</h2>
+        <p class="section-lead">From install to an animated agent avatar in a few lines of React.</p>
+        <ol class="steps">
+          <li class="step glass">
+            <div class="step-text">
+              <span class="step-num">1</span>
+              <h3>Install</h3>
+              <p>Add the package. It needs React 18 or newer and has no other dependencies.</p>
+            </div>
+            <div class="code-block">
+              <div class="code-head">
+                <span>Terminal</span>
+                <button type="button" class="btn btn-small" data-copy="npm install dotfaces">Copy</button>
+              </div>
+              <pre><code><span class="c"># npm</span>
+npm install dotfaces
+
+<span class="c"># pnpm or yarn</span>
+pnpm add dotfaces
+yarn add dotfaces</code></pre>
+            </div>
+            <div class="step-visual"></div>
+          </li>
+          <li class="step glass">
+            <div class="step-text">
+              <span class="step-num">2</span>
+              <h3>Add an avatar</h3>
+              <p>Pass the agent's name or ID. The same name always gives the same face.</p>
+            </div>
+            <div class="code-block">
+              <div class="code-head">
+                <span>AgentHeader.tsx</span>
+                <button type="button" class="btn btn-small" data-copy="import Avatar from &#x27;dotfaces&#x27;;&#10;&#10;export function AgentHeader() {&#10;  return (&#10;    &lt;Avatar name=&quot;Research agent&quot; state=&quot;thinking&quot;&#10;      size={56} /&gt;&#10;  );&#10;}">Copy</button>
+              </div>
+              <pre><code><span class="k">import</span> Avatar <span class="k">from</span> <span class="s">'dotfaces'</span>;
+
+<span class="k">export function</span> <span class="f">AgentHeader</span>() {
+  <span class="k">return</span> (
+    <span class="t">&lt;Avatar</span> name=<span class="s">"Research agent"</span> state=<span class="s">"thinking"</span>
+      size={56} <span class="t">/&gt;</span>
+  );
+}</code></pre>
+            </div>
+            <div class="step-visual" data-visual="header" aria-hidden="true"></div>
+          </li>
+          <li class="step glass">
+            <div class="step-text">
+              <span class="step-num">3</span>
+              <h3>Show what the agent does</h3>
+              <p>Drive the <code>state</code> prop from your agent's status: idle, thinking or speaking.</p>
+            </div>
+            <div class="code-block">
+              <div class="code-head">
+                <span>Chat.tsx</span>
+                <button type="button" class="btn btn-small" data-copy="const state =&#10;  status === &#x27;streaming&#x27; ? &#x27;speaking&#x27; :&#10;  status === &#x27;working&#x27;   ? &#x27;thinking&#x27; : &#x27;idle&#x27;;&#10;&#10;&lt;Avatar name={agent.id} state={state} /&gt;">Copy</button>
+              </div>
+              <pre><code><span class="k">const</span> state =
+  status === <span class="s">'streaming'</span> ? <span class="s">'speaking'</span> :
+  status === <span class="s">'working'</span>   ? <span class="s">'thinking'</span> : <span class="s">'idle'</span>;
+
+<span class="t">&lt;Avatar</span> name={agent.id} state={state} <span class="t">/&gt;</span></code></pre>
+            </div>
+            <div class="step-visual" data-visual="states-small" aria-hidden="true"></div>
+          </li>
+          <li class="step glass">
+            <div class="step-text">
+              <span class="step-num">4</span>
+              <h3>Export an SVG</h3>
+              <p>Render a face to a string on the server and save it as a file. No client JavaScript needed.</p>
+            </div>
+            <div class="code-block">
+              <div class="code-head">
+                <span>server.tsx</span>
+                <button type="button" class="btn btn-small" data-copy="import { renderToStaticMarkup } from &#x27;react-dom/server&#x27;;&#10;&#10;const svg = renderToStaticMarkup(&#10;  &lt;Avatar name=&quot;Nova&quot; size={256} animated={false} /&gt;&#10;);">Copy</button>
+              </div>
+              <pre><code><span class="k">import</span> { renderToStaticMarkup } <span class="k">from</span> <span class="s">'react-dom/server'</span>;
+
+<span class="k">const</span> svg = renderToStaticMarkup(
+  <span class="t">&lt;Avatar</span> name=<span class="s">"Nova"</span> size={256} animated={<span class="k">false</span>} <span class="t">/&gt;</span>
+);</code></pre>
+            </div>
+            <div class="step-visual" data-visual="file" aria-hidden="true"></div>
+          </li>
+        </ol>
+      </section>
+
+      <section id="faq" class="section wrap">
+        <h2>Frequently asked questions</h2>
+        <div class="faq">
+          <details class="glass">
+            <summary>What is dotfaces?</summary>
+            <p>
+              dotfaces is an open source React library that turns any name or ID into a unique animated SVG
+              avatar. It is built for AI agents, chatbots and LLM powered apps and comes in five styles:
+              flat, plush, glass, jelly and matrix.
+            </p>
+          </details>
+          <details class="glass">
+            <summary>How do I create an avatar for an AI agent?</summary>
+            <p>
+              Install the package with <code>npm install dotfaces</code>, import the <code>Avatar</code>
+              component and pass the agent's name or ID, for example
+              <code>&lt;Avatar name="Research agent" /&gt;</code>. The same name always produces the same
+              face.
+            </p>
+          </details>
+          <details class="glass">
+            <summary>Can I download the avatars as SVG files?</summary>
+            <p>
+              Yes. Use the Download SVG button in the playground above, or render the component to a string
+              with <code>renderToStaticMarkup</code> and save the result. The SVG keeps its animation unless
+              you turn it off.
+            </p>
+          </details>
+          <details class="glass">
+            <summary>Do the avatars animate, and what about reduced motion?</summary>
+            <p>
+              Faces breathe and blink while idle, sway while thinking and bounce while speaking. The
+              animation is plain CSS inside the SVG and stops completely when the user has
+              <code>prefers-reduced-motion</code> enabled.
+            </p>
+          </details>
+          <details class="glass">
+            <summary>Does dotfaces work with Next.js and server-side rendering?</summary>
+            <p>
+              Yes. dotfaces renders the same markup on the server and in the browser and needs no
+              client-side JavaScript for its animation, so it works in Next.js, Remix and Astro.
+            </p>
+          </details>
+          <details class="glass">
+            <summary>Is dotfaces free for commercial use?</summary>
+            <p>
+              Yes. dotfaces is released under the MIT License. You may use, modify and distribute it in
+              commercial projects as long as you keep the copyright notice.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section id="about" class="section wrap">
+        <div class="about glass">
+          <div class="about-photo" aria-hidden="true">
+            <span>BT</span>
+            <img data-photo="brian-trepto.jpg" alt="" width="112" height="112" onerror="this.remove()" />
+          </div>
+          <div>
+            <h2>Built by Brian Trepto</h2>
+            <p>
+              dotfaces is created and maintained by Brian Trepto. It is open source under the MIT License,
+              so use it, change it and ship it.
+            </p>
+            <p>
+              <a class="btn btn-small" href="https://www.linkedin.com/in/briantrepto/" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>Connect on LinkedIn</a>
+              <a class="btn btn-small" href="https://github.com/briantrp/dotfaces" rel="noopener"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      <p>
+        <strong>dotfaces</strong> is open source software under the
+        <a href="https://github.com/briantrp/dotfaces/blob/master/LICENSE" rel="noopener">MIT License</a>.
+        Copyright © 2026 Brian Trepto.
+      </p>
+      <p>
+        Created by Brian Trepto ·
+        <a href="https://www.linkedin.com/in/briantrepto/" rel="noopener">LinkedIn</a> ·
+        <a href="https://github.com/briantrp/dotfaces" rel="noopener">GitHub</a> ·
+        <a href="https://www.npmjs.com/package/dotfaces" rel="noopener">npm</a>
+      </p>
+      <p class="muted">
+        dotfaces started as a fork of
+        <a href="https://github.com/boringdesigners/boring-avatars" rel="noopener">boring-avatars</a>, built by
+        <a href="https://hayk.design/" rel="noopener">Hayk An</a>,
+        <a href="https://vieron.net/" rel="noopener">Javi Sánchez-Marín</a>,
+        <a href="https://enric.dev/" rel="noopener">Enric Pallerols</a> and
+        <a href="https://josepmartins.com/" rel="noopener">Josep Martins</a>. Thank you for the groundwork.
+      </p>
+    </footer>
+
     <script type="module" src="/src/demo/main.tsx"></script>
   </body>
 </html>
