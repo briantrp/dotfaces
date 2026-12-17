@@ -4,12 +4,13 @@ import { SegmentGroup, Segment, Button, BaseStyles, ColorDot } from './ui-system
 import colors from 'nice-color-palettes/1000.json';
 import { exampleNames } from './example-names';
 import Avatar from '../lib';
+import type { DotFaceState, DotFaceVariant } from '../lib';
 
 const paletteColors = colors;
 
 const Header = styled.header`
   display: grid;
-  grid-template-columns: auto 1fr auto auto auto auto;
+  grid-template-columns: auto auto 1fr auto auto auto auto;
   padding: var(--pagePadding);
   align-items: center;
   grid-gap: var(--sp-s);
@@ -75,10 +76,20 @@ interface AvatarWrapperProps {
   playgroundColors: string[];
   size: number;
   square: boolean;
-  variant: 'beam' | 'bauhaus' | 'ring' | 'sunset' | 'pixel' | 'marble';
+  variant: DotFaceVariant;
+  state: DotFaceState;
+  background: boolean;
 }
 
-const AvatarWrapper = ({ name, playgroundColors, size, square, variant }: AvatarWrapperProps) => {
+const AvatarWrapper = ({
+  name,
+  playgroundColors,
+  size,
+  square,
+  variant,
+  state,
+  background,
+}: AvatarWrapperProps) => {
   const [avatarName, setAvatarName] = useState<string>(name);
   const handleFocus = (event: React.FocusEvent<HTMLInputElement>) => event.target.select();
   const ref = useRef<HTMLDivElement>(null);
@@ -93,7 +104,7 @@ const AvatarWrapper = ({ name, playgroundColors, size, square, variant }: Avatar
 
       setCopyValue(svgResult);
     }
-  }, [copyValue, variant, playgroundColors]);
+  }, [copyValue, variant, state, background, playgroundColors]);
 
   return (
     <AvatarContainer>
@@ -104,6 +115,8 @@ const AvatarWrapper = ({ name, playgroundColors, size, square, variant }: Avatar
           size={size}
           variant={variant}
           square={square}
+          state={state}
+          background={background}
         />
       </AvatarSection>
       <Input
@@ -123,12 +136,12 @@ const avatarSizes: Record<string, number> = {
   large: 128,
 };
 
-const SizeDotWrapper = styled(Button)<{ isSelected: boolean }>`
-  ${(p) => (p.isSelected ? `background-color: var(--c-background)` : null)};
-  ${(p) => !p.isSelected && `color: var(--c-fade)`};
+const SizeDotWrapper = styled(Button)<{ $isSelected: boolean }>`
+  ${(p) => (p.$isSelected ? `background-color: var(--c-background)` : null)};
+  ${(p) => !p.$isSelected && `color: var(--c-fade)`};
 
   &:hover {
-    ${(p) => p.isSelected && `background-color: var(--c-background)`};
+    ${(p) => p.$isSelected && `background-color: var(--c-background)`};
   }
 `;
 
@@ -160,77 +173,66 @@ const SizeDot = ({
         return 0;
     }
   };
-  return <SizeDotWrapper isSelected={isSelected} icon={<Dot size={getSize()} />} onClick={onClick} />;
+  return <SizeDotWrapper $isSelected={isSelected} icon={<Dot size={getSize()} />} onClick={onClick} />;
 };
 
 export const Playground = () => {
-  const defaultPlaygroundColors = paletteColors[493];
+  const defaultPlaygroundColors = ['#F04F4F', '#F2B63D', '#3DBE7A', '#3D8BF5', '#8B5CF6'];
   const [playgroundColors, setPlaygroundColors] = useState(defaultPlaygroundColors);
 
-  const [dotColor0, setDotColor0] = useState(playgroundColors[0]);
-  const [dotColor1, setDotColor1] = useState(playgroundColors[1]);
-  const [dotColor2, setDotColor2] = useState(playgroundColors[2]);
-  const [dotColor3, setDotColor3] = useState(playgroundColors[3]);
-  const [dotColor4, setDotColor4] = useState(playgroundColors[4]);
-
-  const filteredColors = [dotColor0, dotColor1, dotColor2, dotColor3, dotColor4];
+  const setColor = (index: number, color: string) =>
+    setPlaygroundColors(playgroundColors.map((current, i) => (i === index ? color : current)));
 
   const handleRandomColors = () => {
     setPlaygroundColors(paletteColors[getRandomPaletteIndex()]);
   };
 
-  useEffect(() => {
-    setDotColor0(playgroundColors[0]);
-    setDotColor1(playgroundColors[1]);
-    setDotColor2(playgroundColors[2]);
-    setDotColor3(playgroundColors[3]);
-    setDotColor4(playgroundColors[4]);
-  }, [playgroundColors]);
-
   const [avatarSize, setAvatarSize] = useState(avatarSizes.medium);
-  const [variant, setVariant] = useState<AvatarWrapperProps['variant']>('beam');
+  const [variant, setVariant] = useState<DotFaceVariant>('flat');
+  const [state, setState] = useState<DotFaceState>('idle');
+  const [hasBackground, setBackground] = useState(false);
   const [isSquare, setSquare] = useState(false);
 
   return (
     <>
       <BaseStyles />
       <Banner>
-        This is a playground to test local changes and not the one used in{' '}
-        <a style={{ color: 'white' }} href="https://boringavatars.com">
-          boringavatars.com
-        </a>{' '}
-        . For suggestions, issues or PR's go to the{' '}
-        <a
-          style={{ color: 'white' }}
-          href="http://www.github.com/boringdesigners/boring-avatars-playground"
-        >
-          playground repository
-        </a>
+        dotfaces playground: faces made of dots for AI agents. Type any name below a face to see
+        what it turns into.
       </Banner>
-      .
       <Header>
         <SegmentGroup>
-          {(['beam', 'bauhaus', 'ring', 'sunset', 'pixel', 'marble'] as const).map(
-            (variantItem, i) => (
-              <Segment
-                key={i}
-                onClick={() => setVariant(variantItem)}
-                isSelected={variantItem === variant}
-              >
-                {variantItem}
-              </Segment>
-            ),
-          )}
+          {(['flat', 'plush'] as const).map((variantItem) => (
+            <Segment
+              key={variantItem}
+              onClick={() => setVariant(variantItem)}
+              isSelected={variantItem === variant}
+            >
+              {variantItem}
+            </Segment>
+          ))}
+        </SegmentGroup>
+        <SegmentGroup>
+          {(['idle', 'thinking', 'speaking'] as const).map((stateItem) => (
+            <Segment
+              key={stateItem}
+              onClick={() => setState(stateItem)}
+              isSelected={stateItem === state}
+            >
+              {stateItem}
+            </Segment>
+          ))}
         </SegmentGroup>
         <ColorsSection>
-          <ColorDot value={dotColor0} onChange={(color) => setDotColor0(color)} />
-          <ColorDot value={dotColor1} onChange={(color) => setDotColor1(color)} />
-          <ColorDot value={dotColor2} onChange={(color) => setDotColor2(color)} />
-          <ColorDot value={dotColor3} onChange={(color) => setDotColor3(color)} />
-          <ColorDot value={dotColor4} onChange={(color) => setDotColor4(color)} />
+          {playgroundColors.map((color, index) => (
+            <ColorDot key={index} value={color} onChange={(next) => setColor(index, next)} />
+          ))}
         </ColorsSection>
 
         <Button onClick={() => handleRandomColors()}>Random palette</Button>
+        <Button onClick={() => setBackground(!hasBackground)}>
+          {hasBackground ? 'No background' : 'Background'}
+        </Button>
         <Button onClick={() => setSquare(!isSquare)}>{isSquare ? 'Round' : 'Square'}</Button>
         <SegmentGroup>
           {Object.entries(avatarSizes).map(([, value], index) => (
@@ -250,8 +252,10 @@ export const Playground = () => {
             size={avatarSize}
             square={isSquare}
             name={exampleName}
-            playgroundColors={filteredColors}
+            playgroundColors={playgroundColors}
             variant={variant}
+            state={state}
+            background={hasBackground}
           />
         ))}
       </AvatarsGrid>

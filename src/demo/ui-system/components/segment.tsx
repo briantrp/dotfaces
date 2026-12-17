@@ -9,16 +9,16 @@ const SegmentGroupWrapper = styled.div`
 `
 
 interface SegmentWrapperProps {
-  isSelected?: boolean;
+  $isSelected?: boolean;
 }
 
 const SegmentWrapper = styled(Button)<SegmentWrapperProps>`
   &:not(:hover) {
-    background-color: ${p => p.isSelected ? `var(--c-background)` : `transparent`};
+    background-color: ${p => p.$isSelected ? `var(--c-background)` : `transparent`};
   }
 
-  ${p => p.isSelected && `background-color: var(--c-background)`};
-  ${p => !p.isSelected && `color: var(--c-fade)`};
+  ${p => p.$isSelected && `background-color: var(--c-background)`};
+  ${p => !p.$isSelected && `color: var(--c-fade)`};
 `
 
 interface SegmentGroupProps {
@@ -38,7 +38,7 @@ interface SegmentProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const Segment = ({ children, isSelected, ...props }: SegmentProps) => {
   return (
-    <SegmentWrapper isSelected={isSelected} {...props}>{children}</SegmentWrapper>
+    <SegmentWrapper $isSelected={isSelected} {...props}>{children}</SegmentWrapper>
   )
 }
 
