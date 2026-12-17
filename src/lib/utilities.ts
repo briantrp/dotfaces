@@ -1,57 +1,36 @@
+/** 32-bit string hash (same recipe as the original library). */
 export const hashCode = (name: string): number => {
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
-      const character = name.charCodeAt(i);
-      hash = ((hash<<5)-hash)+character;
-      hash = hash & hash; // Convert to 32bit integer
+    hash = (hash << 5) - hash + name.charCodeAt(i);
+    hash = hash & hash;
   }
   return Math.abs(hash);
-}
+};
 
-export const getModulus = (num: number, max: number): number => {
-  return num % max;
-}
+/** Small seeded generator (mulberry32): independent values in [0, 1) from one seed. */
+export const createRandom = (seed: number): (() => number) => {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
 
-export const getDigit = (number: number, ntn: number): number => {
-  return Math.floor(( number/ Math.pow(10, ntn)) % 10);
-}
+const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
-export const getBoolean = (number: number, ntn: number): boolean => {
-  return (!((getDigit(number, ntn)) % 2))
-}
-
-export const getAngle = (x: number, y: number): number => {
-  return Math.atan2(y, x) * 180 / Math.PI;
-}
-
-export const getUnit = (number: number, range: number, index?: number): number => {
-  const value = number % range
-
-  if(index && ((getDigit(number, index) % 2) === 0)) {
-    return -value
-  } else return value
-}
-
-export const getRandomColor = (number: number, colors: string[], range: number): string => {
-  return colors[(number) % range]
-}
-
-export const getContrast = (hexcolor: string): string => {
-
-	// If a leading # is provided, remove it
-	if (hexcolor.slice(0, 1) === '#') {
-		hexcolor = hexcolor.slice(1);
-	}
-
-	// Convert to RGB value
-	const r = parseInt(hexcolor.substr(0,2),16);
-	const g = parseInt(hexcolor.substr(2,2),16);
-	const b = parseInt(hexcolor.substr(4,2),16);
-
-	// Get YIQ ratio
-	const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-
-	// Check contrast
-	return (yiq >= 128) ? '#000000' : '#FFFFFF';
-
+/** Readable face color for a hex body color; white for anything that is not hex. */
+export const getContrast = (color: string, dark = '#1B1B1F', light = '#FFFFFF'): string => {
+  const match = HEX.exec(color.trim());
+  if (!match) return light;
+  let hex = match[1];
+  if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+  const r = parseInt(hex.slice(0, 2), 16);
+  const g = parseInt(hex.slice(2, 4), 16);
+  const b = parseInt(hex.slice(4, 6), 16);
+  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+  return yiq >= 170 ? dark : light;
 };
