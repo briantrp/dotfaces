@@ -11,6 +11,8 @@
 
 Use it as a default profile picture, a chat avatar or a live status indicator: faces show whether an agent is idle, thinking or speaking, with pure CSS animation, no JavaScript runtime and full support for `prefers-reduced-motion`. dotfaces is tiny, fully typed in TypeScript and works with server-side rendering in Next.js, Remix and Astro.
 
+**[Live demo and playground](https://briantrp.github.io/dotfaces/)**
+
 [![license](https://badgen.net/github/license/briantrp/dotfaces)](LICENSE)
 [![last commit](https://badgen.net/github/last-commit/briantrp/dotfaces)](https://github.com/briantrp/dotfaces/commits)
 
@@ -243,6 +245,7 @@ The name is hashed into a seed. A small seeded generator then picks the color an
 npm install
 npm run dev       # playground at http://localhost:5173
 npm run build     # library build into dist/
+npm run build:demo # landing page and playground for GitHub Pages
 npm run lint
 npm run examples  # rebuild the images in assets/
 ```
@@ -251,7 +254,7 @@ Issues and pull requests are welcome at [github.com/briantrp/dotfaces](https://g
 
 ## Credits
 
-dotfaces started as a fork of [boring-avatars](https://github.com/boringdesigners/boring-avatars) by boringdesigners and keeps its idea of deterministic avatars from a name, its component API and its build setup. Thank you for the groundwork.
+dotfaces started as a fork of [boring-avatars](https://github.com/boringdesigners/boring-avatars), built by [Hayk An](https://hayk.design/), [Javi Sánchez-Marín](https://vieron.net/), [Enric Pallerols](https://enric.dev/) and [Josep Martins](https://josepmartins.com/). It keeps its idea of deterministic avatars from a name, its component API and its build setup. Thank you for the groundwork.
 
 ## Author
 
