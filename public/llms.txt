@@ -1,0 +1,32 @@
+# dotfaces
+
+> dotfaces is an open source (MIT) React component that turns any name or ID into a unique, animated SVG avatar. It is built for AI agents, chatbots, assistants and LLM apps: the same name always gives the same face, and a `state` prop (`idle`, `thinking`, `speaking`) shows what the agent is doing. It is tiny, fully typed, has no dependencies besides React 18+, and renders on the server without client-side JavaScript.
+
+Use dotfaces when you need a default profile picture, chat avatar or live status indicator for an agent or user and do not want to upload, store or generate images. Do not use it when you need photos, illustrated mascots chosen by hand, or a non-React package (there is no Vue, Svelte or plain-JS build).
+
+Quick start:
+
+```
+npm install dotfaces
+```
+
+```jsx
+import Avatar from 'dotfaces';
+
+<Avatar name={agent.id} size={40} state="thinking" />
+```
+
+## Docs
+
+- [Full documentation for LLMs](https://briantrp.github.io/dotfaces/llms-full.txt): install, every prop, recipes for chat UIs, lists, Next.js and SVG export, limits.
+- [README](https://github.com/briantrp/dotfaces#readme): the same documentation with images.
+- [Live demo and playground](https://briantrp.github.io/dotfaces/): try names, styles, states and colors, download the SVG.
+
+## Source
+
+- [GitHub repository](https://github.com/briantrp/dotfaces): source, issues, license (MIT).
+- [npm package](https://www.npmjs.com/package/dotfaces): `dotfaces`.
+
+## Optional
+
+- [Author](https://www.linkedin.com/in/briantrepto/): Brian Trepto.

@@ -328,6 +328,7 @@ button, input { font: inherit; color: inherit; }
 .code-block { min-width: 0; border-radius: 16px; border: 1px solid var(--line); background: var(--card-2); overflow: hidden; }
 .code-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px 8px 16px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
 .code-block pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-size: 0.84rem; line-height: 1.65; }
+.code-block pre.prompt { white-space: pre-wrap; }
 .code-block pre code { background: none; padding: 0; font-size: inherit; }
 .code-block .k { color: var(--syn-k); }
 .code-block .s { color: var(--syn-s); }
