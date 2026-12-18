@@ -1,0 +1,201 @@
+# dotfaces: full documentation
+
+dotfaces is an open source React component library that generates unique, animated SVG avatars for AI agents, chatbots, assistants and LLM-powered apps. Pass any string (an agent name, an id, an email) and get a friendly face made of soft shapes and dots. The same string always produces the same face.
+
+- License: MIT. Free for personal and commercial use.
+- Package: `dotfaces` on npm. Requires React 18 or newer. No other runtime dependencies.
+- Language: TypeScript, types included.
+- Source: https://github.com/briantrp/dotfaces
+- Demo and playground: https://briantrp.github.io/dotfaces/
+- Author: Brian Trepto, https://www.linkedin.com/in/briantrepto/
+
+## When to use it
+
+Use dotfaces to:
+
+- give every AI agent, bot or assistant in a chat UI or dashboard a recognizable face without uploading images
+- show agent status live: idle, thinking, speaking
+- fill in default profile pictures for users and teams (a stable, friendly alternative to initials and identicons)
+- generate placeholder or test-data avatars
+- export a face as a standalone SVG file
+
+## When not to use it
+
+- You need photos of real people or hand-drawn mascots.
+- You need a non-React package. There is no Vue, Svelte, Angular or vanilla-JS build. (You can render a face to an SVG string on a server with React and use that anywhere.)
+- You need an image URL endpoint (like an avatar API). dotfaces is a component, not a hosted service.
+- You need more than the built-in look. The styles and the face generator are fixed; you can change colors, size and style, not the face shapes themselves.
+
+## Install
+
+```
+npm install dotfaces
+pnpm add dotfaces
+yarn add dotfaces
+```
+
+## Minimal usage
+
+```jsx
+import Avatar from 'dotfaces';
+
+export function Example() {
+  return <Avatar name="Nova" />;
+}
+```
+
+## Props
+
+| Prop       | Type                                                          | Default                        | Meaning |
+|------------|---------------------------------------------------------------|--------------------------------|---------|
+| name       | string                                                        | `Clara Barton`                 | Decides the whole face: body shape, color, eyes, tilt. Same name, same face. Prefer a stable id over a display name. |
+| variant    | `'flat'` `'plush'` `'glass'` `'jelly'` `'matrix'`              | `'flat'`                       | Visual style. All styles share the same shapes, so a name keeps its face when you switch. |
+| state      | `'idle'` `'thinking'` `'speaking'`                            | `'idle'`                       | What the agent is doing. Drives the animation. |
+| colors     | string[] of CSS colors                                        | `DEFAULT_COLORS` (eight tones) | Palette the body color is picked from by the name. |
+| size       | number or string                                              | `'40px'`                       | Width and height. Numbers are pixels; strings are any CSS length. |
+| animated   | `'auto'` or `false`                                           | `'auto'`                       | `false` keeps the face still. `'auto'` animates unless the user prefers reduced motion. |
+| background | boolean                                                       | `false`                        | Tinted backdrop in the body color (round, or square with `square`). |
+| square     | boolean                                                       | `false`                        | Square backdrop instead of round. Only visible with `background`. |
+| title      | boolean                                                       | `false`                        | Adds the name as an accessible `<title>` inside the SVG. |
+
+All other props (`className`, `style`, `onClick`, `aria-label`, ...) are passed to the `<svg>` element.
+
+Exports: default `Avatar`, named `DEFAULT_COLORS`, and the types `AvatarProps`, `DotFaceState`, `DotFaceVariant`.
+
+## Styles
+
+| Variant  | Look                                                      | Good for                       | Cost |
+|----------|-----------------------------------------------------------|--------------------------------|------|
+| `flat`   | single-color shape, crisp at any size                     | small avatars, long lists      | lowest |
+| `plush`  | soft shading, fuzzy edge, shiny eyes (SVG filters)        | large avatars, profile pages   | higher; looks best from about 48px; avoid in long lists |
+| `glass`  | translucent body with rim light and a specular streak     | chat headers, modern UIs       | low |
+| `jelly`  | glossy gel ball with highlight and soft shadow            | friendly, playful products     | low |
+| `matrix` | halftone grid of dots with solid eyes                     | technical or retro looks       | low |
+
+## States
+
+| State      | What you see                                  |
+|------------|-----------------------------------------------|
+| `idle`     | breathes slowly and blinks now and then       |
+| `thinking` | sways and looks from side to side             |
+| `speaking` | bounces and shows a small mouth               |
+
+The animation is plain CSS keyframes inside the SVG. There is no JavaScript loop. With `prefers-reduced-motion: reduce` nothing moves, but the state stays readable: `thinking` shifts the eyes upward and `speaking` shows the mouth.
+
+## Recipes
+
+### Chat header driven by agent status
+
+```jsx
+import Avatar from 'dotfaces';
+
+function AgentHeader({ agent, status }) {
+  const state =
+    status === 'streaming' ? 'speaking' : status === 'working' ? 'thinking' : 'idle';
+
+  return (
+    <header>
+      <Avatar name={agent.id} variant="plush" size={56} state={state} title />
+      <h2>{agent.name}</h2>
+    </header>
+  );
+}
+```
+
+### Message list: one avatar per sender
+
+```jsx
+{messages.map((message) => (
+  <div key={message.id}>
+    <Avatar name={message.senderId} size={32} animated={message.streaming ? 'auto' : false} />
+    <p>{message.text}</p>
+  </div>
+))}
+```
+
+### Long lists and tables: keep them calm and cheap
+
+```jsx
+{agents.map((agent) => (
+  <li key={agent.id}>
+    <Avatar name={agent.id} size={28} animated={false} />
+    {agent.name}
+  </li>
+))}
+```
+
+Use the stable id as `name`, so a face survives a rename.
+
+### Custom palette
+
+```jsx
+import Avatar, { DEFAULT_COLORS } from 'dotfaces';
+
+<Avatar name="Juno" colors={['#264653', '#2A9D8F', '#E9C46A', '#F4A261', '#E76F51']} />
+<Avatar name="Juno" colors={[...DEFAULT_COLORS, '#111111']} />
+```
+
+### As a fallback inside your own avatar component
+
+dotfaces has no image-loading logic. If you show uploaded photos for some users, render `<img>` when there is one and `<Avatar name={user.id} />` when there is not:
+
+```jsx
+function UserAvatar({ user, size = 40 }) {
+  return user.imageUrl ? (
+    <img src={user.imageUrl} width={size} height={size} alt={user.name} style={{ borderRadius: '50%' }} />
+  ) : (
+    <Avatar name={user.id} size={size} background title />
+  );
+}
+```
+
+### TypeScript
+
+```tsx
+import Avatar, { type AvatarProps, type DotFaceState } from 'dotfaces';
+
+const state: DotFaceState = 'thinking';
+```
+
+### Server rendering (Next.js, Remix, Astro)
+
+dotfaces renders the same markup on the server and in the browser. Because the animation is CSS inside the SVG, it needs no `'use client'` directive and no client-side JavaScript.
+
+### Export a face as an SVG file
+
+```js
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { writeFileSync } from 'node:fs';
+import Avatar from 'dotfaces';
+
+const svg = renderToStaticMarkup(createElement(Avatar, { name: 'Nova', size: 256 }));
+writeFileSync('nova.svg', svg);
+```
+
+The file keeps its animation in a browser or an `<img>` tag. Pass `animated: false` for a still image. The playground at https://briantrp.github.io/dotfaces/ also has a Download SVG button.
+
+## Accessibility
+
+- Every face has `role="img"`.
+- Add `title` or your own `aria-label` to name it for screen readers, or `aria-hidden` when the name is written next to it.
+- Reduced motion is respected automatically.
+- Faces in a list start at different points of their animation, so they do not blink in unison.
+
+## How the face is generated
+
+The name is hashed into a seed. A small seeded generator picks the color and the numbers that describe the face: the body is a closed curve with two to six soft lobes (pebbles, rounded polygons, flowers), plus one of three eye styles, their distance, size, tilt and position. Each style then dresses the same silhouette. Output is deterministic and has no randomness at render time, so server and client markup match.
+
+## Common questions
+
+**How do I give my AI agent an avatar in React?** Install `dotfaces`, import `Avatar` and render `<Avatar name={agent.id} />`.
+
+**How do I show that an agent is thinking or speaking?** Pass `state="thinking"` or `state="speaking"`. Map your own status values to the three states.
+
+**Is it a good default avatar for users, not only agents?** Yes. Use the user id as `name`.
+
+**Does it work with Next.js App Router and server components?** Yes, without `'use client'`.
+
+**Is it free for commercial use?** Yes, MIT license. Keep the copyright notice.
+
+**Where does it come from?** It started as a fork of boring-avatars (https://github.com/boringdesigners/boring-avatars) by Hayk An, Javi Sánchez-Marín, Enric Pallerols and Josep Martins, and keeps its idea of deterministic avatars from a name and its component API.

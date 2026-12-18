@@ -18,6 +18,7 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href="https://briantrp.github.io/dotfaces/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="text/plain" title="dotfaces documentation for LLMs" href="/llms-full.txt" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="dotfaces" />
@@ -105,6 +106,30 @@
                   "@type": "Answer",
                   "text": "Yes. dotfaces is released under the MIT License. You may use, modify and distribute it in commercial projects as long as you keep the copyright notice."
                 }
+              },
+              {
+                "@type": "Question",
+                "name": "What is the difference between dotfaces and initials or identicon avatars?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Initials and identicons are static and look the same across products. dotfaces gives every name a friendly, character-like face with eyes, and it can animate: idle, thinking and speaking states let an avatar show what an AI agent is doing. It is deterministic like an identicon, so the same name always gives the same face."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I use dotfaces with Cursor, Claude Code or other AI coding tools?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Point your assistant at the plain-text documentation at /llms-full.txt or paste the prompt from the page. It lists install, every prop and ready-made recipes for chat UIs, lists, Next.js and SVG export, so the generated code is correct on the first try."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is there an avatar API or image URL for dotfaces?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. dotfaces is a React component, not a hosted service. You can render a face to an SVG string on your own server with renderToStaticMarkup and save or serve it yourself."
+                }
               }
             ]
           }
@@ -126,7 +151,7 @@
         <a class="nav-opt" href="#usage">Usage</a>
         <a class="nav-opt" href="#faq">FAQ</a>
         <a class="nav-opt" href="#about">About</a>
-        <a class="nav-gh" href="https://github.com/briantrp/dotfaces" rel="noopener"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+        <a class="nav-gh" href="https://github.com/briantrp/dotfaces" rel="noopener"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub <span class="star-count" hidden><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="currentColor"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg><b data-stars></b></span></a>
       </nav>
     </header>
 
@@ -311,6 +336,29 @@ yarn add dotfaces</code></pre>
         </ol>
       </section>
 
+      <section id="assistant" class="section wrap">
+        <h2>Use dotfaces with your AI coding assistant</h2>
+        <p class="section-lead">
+          Building with Cursor, Claude Code, Copilot or another assistant? Paste this prompt, or point it at
+          the plain-text docs so it gets every prop right.
+        </p>
+        <div class="code-block">
+          <div class="code-head">
+            <span>Prompt</span>
+            <button type="button" class="btn btn-small" data-copy="Add an animated avatar for each AI agent in my app with the dotfaces React library.&#10;Install: npm install dotfaces&#10;Use: import Avatar from &#x27;dotfaces&#x27;; &lt;Avatar name={agent.id} size={40} state={state} /&gt;&#10;Use the stable agent id as name. Set state to &#x27;speaking&#x27; while a reply streams, &#x27;thinking&#x27; while the agent works, otherwise &#x27;idle&#x27;.&#10;Docs: https://briantrp.github.io/dotfaces/llms-full.txt">Copy</button>
+          </div>
+          <pre class="prompt"><code>Add an animated avatar for each AI agent in my app with the dotfaces React library.
+Install: npm install dotfaces
+Use: import Avatar from &#x27;dotfaces&#x27;; &lt;Avatar name={agent.id} size={40} state={state} /&gt;
+Use the stable agent id as name. Set state to &#x27;speaking&#x27; while a reply streams, &#x27;thinking&#x27; while the agent works, otherwise &#x27;idle&#x27;.
+Docs: https://briantrp.github.io/dotfaces/llms-full.txt</code></pre>
+        </div>
+        <p class="note">
+          Machine-readable docs: <a href="llms.txt">llms.txt</a> (summary) and
+          <a href="llms-full.txt">llms-full.txt</a> (every prop and recipe).
+        </p>
+      </section>
+
       <section id="faq" class="section wrap">
         <h2>Frequently asked questions</h2>
         <div class="faq">
@@ -360,6 +408,18 @@ yarn add dotfaces</code></pre>
               Yes. dotfaces is released under the MIT License. You may use, modify and distribute it in
               commercial projects as long as you keep the copyright notice.
             </p>
+          </details>
+          <details class="glass">
+            <summary>What is the difference between dotfaces and initials or identicon avatars?</summary>
+            <p>Initials and identicons are static and look the same across products. dotfaces gives every name a friendly, character-like face with eyes, and it can animate: idle, thinking and speaking states let an avatar show what an AI agent is doing. It is deterministic like an identicon, so the same name always gives the same face.</p>
+          </details>
+          <details class="glass">
+            <summary>Can I use dotfaces with Cursor, Claude Code or other AI coding tools?</summary>
+            <p>Yes. Point your assistant at the plain-text documentation at <a href="llms-full.txt">/llms-full.txt</a> or paste the prompt from the page. It lists install, every prop and ready-made recipes for chat UIs, lists, Next.js and SVG export, so the generated code is correct on the first try.</p>
+          </details>
+          <details class="glass">
+            <summary>Is there an avatar API or image URL for dotfaces?</summary>
+            <p>No. dotfaces is a React component, not a hosted service. You can render a face to an SVG string on your own server with <code>renderToStaticMarkup</code> and save or serve it yourself.</p>
           </details>
         </div>
       </section>
